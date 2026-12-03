@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HumanizePro</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">HP</div>
+    <div>
+      <h1>HumanizePro</h1>
+      <p class="tagline">AI text in, human writing out</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button id="historyBtn" class="btn ghost" title="History (Ctrl+H)">&#128218; History</button>
+    <button id="settingsBtn" class="btn ghost" title="Provider & API key">&#9881; Settings</button>
+    <button id="themeBtn" class="btn ghost" title="Toggle dark / light">&#9789;</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="panel input-panel">
+    <div class="panel-head">
+      <h2>Input</h2>
+      <div class="panel-actions">
+        <button id="uploadBtn" class="btn small ghost">Upload .txt / .docx</button>
+        <button id="clearBtn" class="btn small ghost">Clear</button>
+      </div>
+    </div>
+    <textarea id="inputText" placeholder="Paste your AI-generated text here&#10;&#10;Stories, articles, essays, scripts -- anything.&#10;Or use Upload to load a .txt / .docx file." spellcheck="false"></textarea>
+    <div id="progressBar" class="progress hidden"><div id="progressFill" class="progress-fill"></div><span id="progressLabel" class="progress-label"></span></div>
+    <div class="panel-foot">
+      <span id="inputStats" class="muted">0 words &middot; 0 chars</span>
+      <div class="mode-row" role="radiogroup" aria-label="Intensity">
+        <button class="mode-btn" data-mode="subtle">Subtle</button>
+        <button class="mode-btn active" data-mode="balanced">Balanced</button>
+        <button class="mode-btn" data-mode="aggressive">Aggressive</button>
+      </div>
+      <button id="humanizeBtn" class="btn primary">Humanize &#10148;</button>
+    </div>
+  </section>
+
+  <section class="panel output-panel">
+    <div class="panel-head">
+      <h2>Output</h2>
+      <div class="panel-actions">
+        <button id="copyBtn" class="btn small ghost" disabled>Copy</button>
+        <button id="saveBtn" class="btn small ghost" disabled>Save .txt</button>
+        <button id="toInputBtn" class="btn small ghost" disabled>&#8635; To input</button>
+      </div>
+    </div>
+    <div id="outputText" class="output-empty">Humanized text will appear here.</div>
+    <div id="diffView" class="diff-view hidden"></div>
+    <div class="panel-foot">
+      <div class="view-toggle">
+        <button id="viewTextBtn" class="mode-btn active">Text</button>
+        <button id="viewDiffBtn" class="mode-btn">Diff</button>
+      </div>
+      <span id="outputMeta" class="muted"></span>
+    </div>
+  </section>
+</main>
+
+<aside id="historyPanel" class="history hidden">
+  <div class="panel-head">
+    <h2>History</h2>
+    <div class="panel-actions">
+      <button id="clearHistoryBtn" class="btn small ghost">Clear all</button>
+      <button id="closeHistoryBtn" class="btn small ghost">&times;</button>
+    </div>
+  </div>
+  <ul id="historyList" class="history-list"></ul>
+</aside>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- settings modal -->
+<div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Settings</h2>
+      <button id="closeSettingsBtn" class="btn small ghost">&times;</button>
+    </div>
+    <label class="field">
+      <span>Provider</span>
+      <select id="providerSelect">
+        <option value="openrouter">OpenRouter (free models, 400+ total)</option>
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic</option>
+        <option value="google">Google Gemini</option>
+        <option value="groq">Groq</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="mistral">Mistral</option>
+        <option value="together">Together AI</option>
+        <option value="xai">xAI (Grok)</option>
+        <option value="perplexity">Perplexity</option>
+        <option value="fireworks">Fireworks AI</option>
+        <option value="cerebras">Cerebras</option>
+        <option value="huggingface">HuggingFace</option>
+        <option value="azure">Azure OpenAI</option>
+        <option value="ollama">Ollama (local, free)</option>
+        <option value="lmstudio">LM Studio (local, free)</option>
+        <option value="custom">Custom (OpenAI-compatible)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Model <em class="muted">(type or pick after loading the list)</em></span>
+      <div class="model-row">
+        <input id="modelInput" type="text" list="modelList" placeholder="e.g. gpt-4o-mini" />
+        <button id="loadModelsBtn" class="btn small">Load models</button>
+      </div>
+      <datalist id="modelList"></datalist>
+    </label>
+    <div id="connStatus" class="conn-status hidden"></div>
+    <label class="field" id="apiKeyField">
+      <span>API key <em id="keyState" class="muted"></em></span>
+      <input id="apiKeyInput" type="password" placeholder="Paste key (leave blank to keep current)" />
+    </label>
+    <label class="field hidden" id="baseUrlField">
+      <span>Base URL <em class="muted" id="baseUrlHint"></em></span>
+      <input id="baseUrlInput" type="text" placeholder="http://localhost:8080/v1" />
+    </label>
+
+    <hr class="modal-sep" />
+
+    <label class="field">
+      <span>Creativity (temperature): <strong id="tempValue">0.85</strong> <em class="muted">-- lower = steadier, higher = wilder</em></span>
+      <input id="tempSlider" type="range" min="0.3" max="1.2" step="0.05" value="0.85" />
+    </label>
+    <label class="field">
+      <span>Output length</span>
+      <select id="lengthSelect">
+        <option value="same">Same length</option>
+        <option value="shorter">Tighter (70-80%)</option>
+        <option value="longer">Expanded (120-130%)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Extra instructions <em class="muted">(e.g. "keep it British English", "aimed at beginners")</em></span>
+      <textarea id="extraInput" rows="2" placeholder="Optional guidance for every run..."></textarea>
+    </label>
+    <label class="field">
+      <span>Default mode</span>
+      <select id="defaultModeSelect">
+        <option value="subtle">Subtle</option>
+        <option value="balanced">Balanced</option>
+        <option value="aggressive">Aggressive</option>
+      </select>
+    </label>
+    <div class="field-row">
+      <label class="check"><input id="autoCopyCheck" type="checkbox" /> Auto-copy result to clipboard</label>
+      <label class="check">Font size <input id="fontSizeInput" type="number" min="11" max="22" step="1" style="width:52px" /> px</label>
+    </div>
+    <label class="field">
+      <span>History entries to keep <em class="muted">(5-500)</em></span>
+      <input id="historyLimitInput" type="number" min="5" max="500" step="5" value="50" />
+    </label>
+    <p class="muted small-note" id="settingsNote">Keys are stored locally in settings.json and only travel from Python to your provider -- the UI layer never sees them.</p>
+    <div class="modal-actions">
+      <button id="testConnBtn" class="btn ghost">Test connection</button>
+      <button id="saveSettingsBtn" class="btn primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

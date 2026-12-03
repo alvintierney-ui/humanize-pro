@@ -1,0 +1,25 @@
+{
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "keys": {},
+  "bases": {},
+  "models": {
+    "openrouter": "nvidia/nemotron-3.5-lightning:free"
+  },
+  "ui": {
+    "default_mode": "balanced",
+    "default_temperature": 0.85,
+    "default_length": "same",
+    "auto_copy": false,
+    "font_size": 14,
+    "history_limit": 50
+  },
+  "_help": {
+    "provider": "openrouter (default, has free models) | openai | anthropic | google | groq | deepseek | mistral | together | xai | perplexity | fireworks | cerebras | huggingface | azure | ollama | lmstudio | custom",
+    "model": "Any model id from the provider, or 'auto' to let the app pick a live free OpenRouter model. Free OpenRouter ids end in :free -- the Settings dialog's 'Load models' button lists them.",
+    "keys": "Per-provider API keys, written by the Settings dialog. Keys stay in this file on your machine and only ever travel from Python to your provider.",
+    "bases": "Per-provider base URLs (used by ollama, lmstudio, custom and azure). Managed by the Settings dialog.",
+    "models": "The model last used per provider, so switching providers does not leave you on someone else's model id.",
+    "env_vars": "Keys can also come from OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, MISTRAL_API_KEY, TOGETHER_API_KEY, XAI_API_KEY, PERPLEXITY_API_KEY, FIREWORKS_API_KEY, CEREBRAS_API_KEY, HF_TOKEN or AZURE_OPENAI_API_KEY"
+  }
+}

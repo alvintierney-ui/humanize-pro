@@ -1,0 +1,21 @@
+# Local settings and history
+settings.json
+history.json
+humanized_*.txt
+*.bak
+
+# Free-model cache (rebuilt at runtime)
+free_models_cache.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node / Tauri build output
+.next/
+node_modules/
+
+# OS
+Thumbs.db
+.DS_Store
